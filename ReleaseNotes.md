@@ -1,5 +1,10 @@
 # Release Notes KOB Testsuite
 
+## Release 2.0.6 (ePA 3.1.3)
+* Fixed path checks in TF5, TF7 and TF12 to allow optional query parameters (e.g. _count, _offset), consistent with all other test cases.
+* Update tiger-on-fhir to version 1.3.0
+* Update tiger to version 5.0.0
+
 ## Release 2.0.5 (ePA 3.1.3)
 
 * TF6: The strength validation now accepts 4.6 mg Benazepril (ABDATA) as well as 5 mg Benazepril hydrochlorid (BfArM), consistent with TF1.
