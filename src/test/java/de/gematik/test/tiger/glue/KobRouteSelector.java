@@ -45,7 +45,7 @@ public class KobRouteSelector {
       throw new IllegalStateException("No route destinations provided");
     }
     if (routeDestinations.size() == 1) {
-      return routeDestinations.get(0);
+      return routeDestinations.getFirst();
     }
     return routeDestinations.parallelStream()
         .filter(this::isReachable)
@@ -78,18 +78,23 @@ public class KobRouteSelector {
   private HttpURLConnection openConnection(URL destination) throws IOException {
     HttpURLConnection connection;
     if (forwardProxyInfo != null) {
-      final InetAddress targetHost = InetAddress.getByName(forwardProxyInfo.getHostname());
-      if (NoProxyUtils.shouldUseProxyForHost(targetHost, forwardProxyInfo.getNoProxyHosts())) {
+      final InetAddress destinationHost = InetAddress.getByName(destination.getHost());
+      if (NoProxyUtils.shouldUseProxyForHost(
+          destination.getHost(), destinationHost, forwardProxyInfo.getNoProxyHosts())) {
         final InetSocketAddress inetSocketAddress =
-            new InetSocketAddress(targetHost, forwardProxyInfo.getPort());
+            new InetSocketAddress(forwardProxyInfo.getHostname(), forwardProxyInfo.getPort());
         log.debug(
-            "Using forward proxy for host '{}': {}:{}", targetHost, inetSocketAddress.getHostName(),
+            "Using forward proxy for host '{}': {}:{}",
+            destination.getHost(),
+            inetSocketAddress.getHostName(),
             inetSocketAddress.getPort());
         connection =
             (HttpURLConnection)
                 destination.openConnection(new Proxy(Type.HTTP, inetSocketAddress));
       } else {
-        log.debug("No forward proxy configured for host '{}', using direct connection", targetHost);
+        log.debug(
+            "No forward proxy configured for host '{}', using direct connection",
+            destination.getHost());
         connection = (HttpURLConnection) destination.openConnection(Proxy.NO_PROXY);
       }
     } else {

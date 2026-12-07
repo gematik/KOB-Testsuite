@@ -47,7 +47,7 @@ USER kobtest
 
 # Preload Tiger dependencies into the image so container startup does not have to
 # download them again on every run.
-RUN mvn clean verify -DskipTests
+RUN mvn -B clean verify -DskipTests -DskipITs
 
 # Command to be executed.
 ENTRYPOINT ["bash", "-c", "rm -rf /app/report/* ; mvn clean verify || true ; mv -v /app/target/*report.zip /app/report/"]
